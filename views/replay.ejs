@@ -1,0 +1,377 @@
+<div class="page-header replay-page-header">
+  <h1 class="page-title">Replay &amp; insights</h1>
+  <p class="page-subtitle">
+    Pick a saved job to see how your <strong>tracker status</strong> and <strong>interview practice scores</strong> line up—plus short AI coaching for your next move.
+  </p>
+</div>
+
+<div class="replay-layout">
+  <aside class="card card-elevated replay-sidebar">
+    <div class="card-header">
+      <h2 class="card-title">Your jobs</h2>
+      <p class="card-subtitle text-small text-muted mb-0">Click a role to load insights.</p>
+    </div>
+    <div class="card-body replay-list">
+      <% if (sessions.length === 0) { %>
+        <p class="text-muted text-small mb-0">No jobs yet. Add roles under <a href="/jobs">Jobs</a>, then return here.</p>
+      <% } else { %>
+        <% sessions.forEach(function (s, idx) { %>
+          <button type="button" class="replay-item <%= idx === 0 ? 'is-active' : '' %>" data-session="<%= s.id %>" aria-pressed="<%= idx === 0 ? 'true' : 'false' %>">
+            <span class="replay-item-title"><%= s.title %></span>
+            <span class="replay-item-meta"><span class="replay-item-status"><%= s.statusLabel %></span> · <%= s.subtitle %></span>
+          </button>
+        <% }); %>
+      <% } %>
+    </div>
+  </aside>
+
+  <div class="replay-main stack" id="replay-main-panel">
+    <% if (sessions.length === 0) { %>
+      <section class="card card-elevated replay-placeholder-card">
+        <div class="card-body">
+          <p class="text-muted mb-0">Once you have jobs on your tracker, this panel shows status, practice stats, and coaching for the role you select.</p>
+        </div>
+      </section>
+    <% } else { %>
+      <p class="form-error replay-panel-error mb-0" id="replay-panel-error" hidden></p>
+      <p class="text-muted text-small replay-panel-loading mb-0" id="replay-panel-loading" hidden>Loading insights…</p>
+
+      <header class="replay-insights-job-head mb-2" id="replay-insights-job-head" hidden>
+        <h2 class="replay-insights-job-title mb-0" id="replay-insights-job-title"></h2>
+        <p class="text-muted text-small mb-0" id="replay-insights-job-sub"></p>
+      </header>
+
+      <section class="card card-elevated replay-insight-card mb-2" id="replay-card-what-happened">
+        <div class="card-header">
+          <h2 class="card-title">What happened</h2>
+          <p class="card-subtitle text-small text-muted mb-0">Pipeline status and scored interview practice for this job.</p>
+        </div>
+        <div class="card-body">
+          <div class="replay-what-happened-top mb-3">
+            <span class="field-label text-small text-muted mb-1 replay-label-block">Tracker status</span>
+            <span class="tag tag-soft" id="replay-status-tag">—</span>
+          </div>
+          <div class="replay-attempts-line mb-3">
+            <span class="field-label text-small text-muted">Interview attempts</span>
+            <strong class="replay-attempts-val" id="replay-interview-attempts">—</strong>
+            <span class="text-muted text-small">saved practice evaluations for this role</span>
+          </div>
+          <p class="field-label text-small text-muted mb-2">Average scores (1–7)</p>
+          <div class="stat-grid replay-insights-stat-grid">
+            <div class="stat-cell">
+              <span class="stat-num" id="replay-avg-clarity">—</span>
+              <span class="stat-label">Clarity</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-num" id="replay-avg-structure">—</span>
+              <span class="stat-label">Structure</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-num" id="replay-avg-impact">—</span>
+              <span class="stat-label">Impact</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-num" id="replay-avg-role">—</span>
+              <span class="stat-label">Role alignment</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-elevated replay-insight-card mb-2">
+        <div class="card-header">
+          <h2 class="card-title">What could be better</h2>
+          <p class="card-subtitle text-small text-muted mb-0">Weakest scoring dimension and a concise coaching note.</p>
+        </div>
+        <div class="card-body">
+          <div class="tag-row replay-weakest-row mb-3" id="replay-weakest-row" hidden>
+            <span class="text-muted text-small me-1">Weakest area</span>
+            <span class="tag tag-soft" id="replay-weakest-tag">—</span>
+          </div>
+          <p class="text-muted replay-coach-body mb-0" id="replay-better-body">Select a job on the left to load insights.</p>
+        </div>
+      </section>
+
+      <section class="card card-elevated replay-insight-card mb-2">
+        <div class="card-header">
+          <h2 class="card-title">What-if suggestion</h2>
+          <p class="card-subtitle text-small text-muted mb-0">One alternative angle for your next cycle.</p>
+        </div>
+        <div class="card-body">
+          <p class="text-muted replay-coach-body mb-0" id="replay-whatif-body">—</p>
+          <p class="text-muted text-small mt-2 mb-0" id="replay-reasoning-note" hidden></p>
+        </div>
+      </section>
+
+      <section class="card card-elevated replay-insight-card">
+        <div class="card-header">
+          <h2 class="card-title">Try again</h2>
+          <p class="card-subtitle text-small text-muted mb-0">Jump back into interview practice for this job.</p>
+        </div>
+        <div class="card-body">
+          <p class="text-muted text-small mb-2" id="replay-save-story-status" hidden></p>
+          <div class="row-actions">
+            <a class="btn btn-primary" id="replay-try-again" href="/interview">Open interview practice</a>
+            <a class="btn btn-secondary" href="/preparation">Preparation hub</a>
+            <button type="button" class="btn btn-secondary" id="replay-save-story">Save insights to Story Library</button>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </div>
+</div>
+
+<% if (sessions.length > 0) { %>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var jobFromUrl = params.get("job");
+
+    function activeJobId() {
+      var a = document.querySelector(".replay-item.is-active");
+      return a ? a.getAttribute("data-session") : null;
+    }
+
+    function setActiveByJobId(jid) {
+      if (!jid) return;
+      document.querySelectorAll(".replay-item").forEach(function (b) {
+        var on = b.getAttribute("data-session") === jid;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function fmtAvg(v) {
+      if (v === null || v === undefined || typeof v !== "number" || isNaN(v)) return "—";
+      return String(v);
+    }
+
+    function setTryAgainHref(jid) {
+      var a = document.getElementById("replay-try-again");
+      if (!a) return;
+      a.href = jid ? "/interview?job=" + encodeURIComponent(jid) : "/interview";
+    }
+
+    function showError(msg) {
+      var el = document.getElementById("replay-panel-error");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.hidden = !msg;
+    }
+
+    function showLoading(on) {
+      var el = document.getElementById("replay-panel-loading");
+      if (el) el.hidden = !on;
+    }
+
+    var lastReplayData = null;
+
+    function showReplaySaveStatus(msg, isErr) {
+      var el = document.getElementById("replay-save-story-status");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.hidden = !msg;
+      el.classList.toggle("text-danger", !!isErr);
+      if (msg && !isErr) {
+        setTimeout(function () {
+          el.hidden = true;
+          el.textContent = "";
+        }, 6000);
+      }
+    }
+
+    function resetInsightsChrome() {
+      var head = document.getElementById("replay-insights-job-head");
+      if (head) head.hidden = true;
+      var st = document.getElementById("replay-status-tag");
+      if (st) st.textContent = "—";
+      var att = document.getElementById("replay-interview-attempts");
+      if (att) att.textContent = "—";
+      ["replay-avg-clarity", "replay-avg-structure", "replay-avg-impact", "replay-avg-role"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = "—";
+      });
+      var weakRow = document.getElementById("replay-weakest-row");
+      if (weakRow) weakRow.hidden = true;
+    }
+
+    async function loadReplayInsights() {
+      var jid = activeJobId();
+      showError("");
+      if (!jid) return;
+
+      if (window.history && window.history.replaceState) {
+        var u = new URL(window.location.href);
+        u.searchParams.set("job", jid);
+        window.history.replaceState({}, "", u.pathname + u.search);
+      }
+      setTryAgainHref(jid);
+
+      showLoading(true);
+      try {
+        var r = await fetch("/api/replay/" + encodeURIComponent(jid), { credentials: "same-origin" });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          showLoading(false);
+          lastReplayData = null;
+          resetInsightsChrome();
+          showError(
+            (data && data.details) ? data.error + " — " + data.details : data.error || "Could not load insights."
+          );
+          return;
+        }
+
+        lastReplayData = data;
+        var job = data.job || {};
+        var wh = data.whatHappened || {};
+
+        var head = document.getElementById("replay-insights-job-head");
+        var title = document.getElementById("replay-insights-job-title");
+        var sub = document.getElementById("replay-insights-job-sub");
+        if (head && title && sub) {
+          title.textContent = (job.company && job.role ? job.company + " — " + job.role : job.role || job.company || "Selected job").trim();
+          sub.textContent = (job.statusLabel || "") + (job.status ? " (" + job.status + ")" : "");
+          head.hidden = false;
+        }
+
+        var st = document.getElementById("replay-status-tag");
+        if (st) st.textContent = job.statusLabel || job.status || "—";
+
+        var att = document.getElementById("replay-interview-attempts");
+        if (att) att.textContent = String(wh.interviewAttempts != null ? wh.interviewAttempts : "0");
+
+        document.getElementById("replay-avg-clarity").textContent = fmtAvg(wh.averageClarity);
+        document.getElementById("replay-avg-structure").textContent = fmtAvg(wh.averageStructure);
+        document.getElementById("replay-avg-impact").textContent = fmtAvg(wh.averageImpact);
+        document.getElementById("replay-avg-role").textContent = fmtAvg(wh.averageRoleAlignment);
+
+        var weakRow = document.getElementById("replay-weakest-row");
+        var weakTag = document.getElementById("replay-weakest-tag");
+        var hasWeak = !!(data.weakestDimensionLabel || data.weakestDimension);
+        if (weakRow && weakTag) {
+          weakRow.hidden = !hasWeak;
+          weakTag.textContent = data.weakestDimensionLabel || data.weakestDimension || "—";
+        }
+
+        var better = document.getElementById("replay-better-body");
+        if (better) {
+          if (data.whatCouldBeBetterExplanation) {
+            better.textContent = data.whatCouldBeBetterExplanation;
+            better.classList.remove("text-muted");
+          } else {
+            better.textContent = data.coachingError || "No coaching text returned.";
+            better.classList.add("text-muted");
+          }
+        }
+
+        var whatif = document.getElementById("replay-whatif-body");
+        if (whatif) {
+          var wi = (data.whatIfSuggestion || "").trim();
+          whatif.textContent = wi || "—";
+          whatif.classList.toggle("text-muted", !wi);
+        }
+
+        var note = document.getElementById("replay-reasoning-note");
+        if (note) {
+          var rs = (data.reasoningSummary || "").trim();
+          note.textContent = rs ? "Note: " + rs : "";
+          note.hidden = !rs;
+        }
+
+      } catch (e) {
+        lastReplayData = null;
+        showError("Network error.");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    document.getElementById("replay-save-story") &&
+      document.getElementById("replay-save-story").addEventListener("click", async function () {
+        var btn = document.getElementById("replay-save-story");
+        var jid = activeJobId();
+        showReplaySaveStatus("", false);
+        if (!jid) {
+          showReplaySaveStatus("Select a job on the left first.", true);
+          return;
+        }
+        if (!lastReplayData || !lastReplayData.job) {
+          showReplaySaveStatus("Load insights for this job first (click the job again if needed).", true);
+          return;
+        }
+        var d = lastReplayData;
+        var job = d.job || {};
+        var wh = d.whatHappened || {};
+        var raw =
+          "### Replay & job insights\n" +
+          "Role: " +
+          (job.company && job.role ? job.company + " — " + job.role : job.role || job.company || "") +
+          "\nTracker status: " +
+          (job.statusLabel || job.status || "") +
+          "\nInterview practice attempts: " +
+          (wh.interviewAttempts != null ? wh.interviewAttempts : 0) +
+          "\nAverage scores (1–7) — clarity: " +
+          fmtAvg(wh.averageClarity) +
+          ", structure: " +
+          fmtAvg(wh.averageStructure) +
+          ", impact: " +
+          fmtAvg(wh.averageImpact) +
+          ", role alignment: " +
+          fmtAvg(wh.averageRoleAlignment) +
+          "\nWeakest dimension: " +
+          (d.weakestDimensionLabel || d.weakestDimension || "n/a") +
+          "\n\n### Coaching — what could be better\n" +
+          (d.whatCouldBeBetterExplanation || "") +
+          "\n\n### What-if suggestion\n" +
+          (d.whatIfSuggestion || "");
+        if (btn) btn.disabled = true;
+        try {
+          var r = await fetch("/api/stories", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              transformWithAi: true,
+              rawText: raw,
+              sourceType: "replay",
+              relatedJobId: jid,
+            }),
+          });
+          var out = {};
+          try {
+            out = await r.json();
+          } catch (_) {}
+          if (!r.ok) {
+            showReplaySaveStatus((out && out.details) || out.error || "Could not save story.", true);
+            return;
+          }
+          showReplaySaveStatus("Saved to Story Library. Open Preparation Hub to edit or practice.", false);
+        } catch (e) {
+          showReplaySaveStatus("Network error.", true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+    if (jobFromUrl) setActiveByJobId(jobFromUrl.trim());
+
+    document.querySelectorAll(".replay-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".replay-item").forEach(function (b) {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+        loadReplayInsights();
+      });
+    });
+
+    setTryAgainHref(activeJobId());
+    loadReplayInsights();
+  })();
+</script>
+<% } %>

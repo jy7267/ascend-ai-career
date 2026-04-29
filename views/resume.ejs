@@ -1,0 +1,218 @@
+<div class="page-header rw-page-header">
+  <h1 class="page-title">Resume workspace</h1>
+  <p class="page-subtitle">Build your profile in clean sections, tailor against a saved job, then save or download.</p>
+</div>
+
+<div class="rw-toolbar card card-elevated">
+  <div class="rw-toolbar-row">
+    <label class="field rw-toolbar-field mb-0">
+      <span class="field-label">Target job</span>
+      <select class="input" id="rw-job-select" aria-label="Target job for analysis">
+        <option value="">Select a job…</option>
+        <% jobOptions.forEach(function (o) { %>
+          <option value="<%= o.id %>"><%= o.label %></option>
+        <% }); %>
+      </select>
+    </label>
+    <div class="rw-toolbar-actions">
+      <label class="btn btn-secondary rw-file-label mb-0">
+        Import file
+        <input type="file" class="rw-file-input" id="rw-file" accept=".txt,.md,.markdown,.pdf,.doc,.docx,text/plain,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+      </label>
+      <button type="button" class="btn btn-secondary" id="rw-parse-source" title="Uses Gemini to split your resume into sections (falls back to a simple parser if AI is unavailable)">
+        Parse into workspace
+      </button>
+      <button type="button" class="btn btn-secondary" id="rw-ai-improve-clarity" title="Improve clarity and strength while preserving facts">
+        Improve Clarity
+      </button>
+      <button type="button" class="btn btn-secondary" id="rw-ai-tailor-job" title="Tailor your resume wording for the selected job while preserving evidence">
+        Tailor for This Job
+      </button>
+      <button type="button" class="btn btn-primary" id="rw-analyze">Run tailoring analysis</button>
+      <a class="btn btn-secondary rw-practice-interview-link is-disabled" id="rw-practice-interview" href="#" aria-disabled="true" tabindex="-1" title="Select a target job first">
+        Practice Interview for This Job
+      </a>
+    </div>
+  </div>
+  <p class="text-muted text-small mb-0 rw-file-status" id="rw-file-status" hidden></p>
+  <div class="rw-import-toolbar">
+    <details class="rw-import-details">
+      <summary>Plain-text import</summary>
+      <p class="text-muted text-small">Paste or upload a file, then <strong>Parse into workspace</strong> (Gemini) to fill cards. Same text is used for tailoring analysis. If the API key is missing, a basic parser runs instead.</p>
+      <label class="field">
+        <span class="field-label">Source text</span>
+        <textarea class="input textarea rw-source-textarea" id="rw-source-text" placeholder="Paste resume text here, or use Import file above."></textarea>
+      </label>
+    </details>
+    <button type="button" class="btn btn-secondary rw-import-clear" id="rw-clear-resume" title="Clears the workspace and deletes your saved resume from this account (same as saving empty)">
+      Clear Resume
+    </button>
+  </div>
+  <p class="form-error rw-page-error" id="rw-page-error" hidden></p>
+  <p class="text-muted text-small rw-loading" id="rw-loading" hidden>Analyzing…</p>
+</div>
+
+<div class="rw-workspace">
+  <div class="rw-main" id="rw-main">
+    <div class="rw-canvas">
+      <div class="rw-main-header">
+        <div class="rw-main-heading-block">
+          <h2 class="rw-section-heading">Profile builder</h2>
+          <p class="rw-canvas-lead">Structured fields below stay in sync with plain text when you save. Use the tailoring panel to compare against a job.</p>
+        </div>
+        <div class="rw-final-actions">
+          <button type="button" class="btn btn-secondary" id="rw-save">Save changes</button>
+          <div class="rw-download-row">
+            <select class="input rw-download-format" id="rw-download-format" aria-label="Resume download format">
+              <option value="txt">Plain text (.txt)</option>
+              <option value="pdf">PDF (.pdf)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="rw-download">Download resume</button>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted text-small rw-save-status" id="rw-save-status" aria-live="polite"></p>
+
+      <section class="rw-card" data-section="contact">
+        <div class="rw-card-head">
+          <div class="rw-card-head-text">
+            <h3 class="rw-card-title">Contact</h3>
+            <p class="rw-card-lead">Name and ways to reach you—shown like a polished profile header.</p>
+          </div>
+        </div>
+        <div class="rw-card-body rw-card-body--flush" id="rw-contact-fields"></div>
+      </section>
+
+      <section class="rw-card" data-section="education">
+        <div class="rw-card-head rw-card-head-split">
+          <div class="rw-card-head-text">
+            <h3 class="rw-card-title">Education</h3>
+            <p class="rw-card-lead">School, program, and dates for each credential.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm rw-add-btn" id="rw-add-education">Add school</button>
+        </div>
+        <div class="rw-card-body stack" id="rw-education-list"></div>
+      </section>
+
+      <section class="rw-card" data-section="skills">
+        <div class="rw-card-head rw-card-head-split">
+          <div class="rw-card-head-text">
+            <h3 class="rw-card-title">Skills</h3>
+            <p class="rw-card-lead">Short, scannable strengths—edit each chip in place.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm rw-add-btn" id="rw-add-skill">Add skill</button>
+        </div>
+        <div class="rw-card-body rw-skills-body" id="rw-skills-list"></div>
+      </section>
+
+      <section class="rw-card" data-section="projects">
+        <div class="rw-card-head rw-card-head-split">
+          <div class="rw-card-head-text">
+            <h3 class="rw-card-title">Projects</h3>
+            <p class="rw-card-lead">Side work or notable builds with impact bullets.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm rw-add-btn" id="rw-add-project">Add project</button>
+        </div>
+        <div class="rw-card-body stack" id="rw-projects-list"></div>
+      </section>
+
+      <section class="rw-card" data-section="experience">
+        <div class="rw-card-head rw-card-head-split">
+          <div class="rw-card-head-text">
+            <h3 class="rw-card-title">Experience</h3>
+            <p class="rw-card-lead">Each role is its own card—company, title, timeline, and proof points.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm rw-add-btn" id="rw-add-experience">Add role</button>
+        </div>
+        <div class="rw-card-body stack" id="rw-experience-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="rw-analysis" id="rw-analysis" aria-label="Tailoring analysis">
+    <div class="rw-analysis-inner card card-elevated">
+      <h2 class="rw-analysis-title">Tailoring analysis</h2>
+      <p class="text-muted text-small rw-analysis-hint">Choose a job and run <strong>Run tailoring analysis</strong>. Results appear here for that JD.</p>
+
+      <div class="rw-score-card" id="rw-score-card">
+        <div class="rw-score-top">
+          <span class="rw-score-label">Overall match</span>
+          <span class="rw-score-number" id="rw-score-number">—</span>
+        </div>
+        <div class="rw-score-bar-wrap" aria-hidden="true">
+          <div class="rw-score-bar" id="rw-score-bar" style="width: 0%"></div>
+        </div>
+        <p class="rw-score-expl" id="rw-score-expl"></p>
+        <div class="rw-score-breakdown" id="rw-score-breakdown" hidden>
+          <h4 class="rw-score-breakdown-title">Score breakdown</h4>
+          <p class="text-muted text-small rw-score-breakdown-lead mb-0">
+            Fixed-weight blend of keyword overlap, JD row fit, impact language, and resume structure (stable across small edits).
+          </p>
+          <ul class="rw-score-breakdown-list" id="rw-score-breakdown-list" aria-label="Compatibility sub-scores"></ul>
+        </div>
+        <div class="rw-polish-validation" id="rw-polish-validation" hidden>
+          <h4 class="rw-score-breakdown-title">Last polish validation</h4>
+          <p class="text-muted text-small mb-0" id="rw-polish-validation-summary"></p>
+          <ul class="rw-score-breakdown-list" id="rw-polish-validation-list" aria-label="Before and after rewrite validation"></ul>
+        </div>
+      </div>
+
+      <div class="rw-analysis-block">
+        <h4 class="rw-analysis-block-title">Job summary</h4>
+        <p class="rw-analysis-block-body" id="rw-analysis-summary"></p>
+      </div>
+
+      <div class="rw-analysis-block" id="rw-reasoning-summary-block" hidden>
+        <h4 class="rw-analysis-block-title">Analysis notes</h4>
+        <p class="rw-analysis-block-body" id="rw-reasoning-summary"></p>
+      </div>
+
+      <div class="rw-analysis-block">
+        <h4 class="rw-analysis-block-title">Matched skills</h4>
+        <p class="text-muted text-small rw-analysis-placeholder" id="rw-matched-placeholder">Strong JD ↔ resume matches (after analysis).</p>
+        <ul class="rw-chip-list" id="rw-matched-list"></ul>
+      </div>
+
+      <div class="rw-analysis-block">
+        <h4 class="rw-analysis-block-title">Missing emphasis</h4>
+        <p class="rw-analysis-block-body" id="rw-missing"></p>
+      </div>
+
+      <div class="rw-analysis-block">
+        <h4 class="rw-analysis-block-title">Suggested focus areas</h4>
+        <p class="text-muted text-small rw-analysis-placeholder" id="rw-focus-placeholder">Gaps and priorities from the JD (after analysis).</p>
+        <ul class="bullet-list rw-focus-list mb-0" id="rw-focus-list"></ul>
+      </div>
+
+      <div class="rw-analysis-block">
+        <h4 class="rw-analysis-block-title">Tailored bullet ideas</h4>
+        <ul class="bullet-list rw-bullet-ideas mb-0" id="rw-bullet-ideas"></ul>
+      </div>
+
+      <p class="text-muted text-small rw-analysis-meta mb-0" id="rw-analysis-meta"></p>
+    </div>
+  </aside>
+</div>
+
+<div class="rw-modal-backdrop" id="rw-modal-backdrop" hidden aria-hidden="true"></div>
+<div class="rw-modal card card-elevated" id="rw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rw-modal-title">
+  <div class="rw-modal-head">
+    <h3 class="rw-modal-title" id="rw-modal-title">Improve with AI</h3>
+    <button type="button" class="btn btn-ghost rw-modal-close" id="rw-modal-close" aria-label="Close">×</button>
+  </div>
+  <p class="text-muted text-small rw-modal-context" id="rw-modal-context"></p>
+  <label class="field">
+    <span class="field-label">What should change?</span>
+    <textarea class="input textarea" id="rw-modal-request" rows="3" placeholder="e.g. make this more product-focused; highlight measurable impact; shorten"></textarea>
+  </label>
+  <p class="text-muted text-small rw-modal-note" id="rw-modal-note">Uses Gemini when your API key is set.</p>
+  <div class="rw-modal-actions">
+    <button type="button" class="btn btn-secondary" id="rw-modal-cancel">Cancel</button>
+    <button type="button" class="btn btn-primary" id="rw-modal-submit">Apply with AI</button>
+  </div>
+</div>
+
+<script>
+  window.__RESUME_BOOT__ = <%- JSON.stringify({ savedResumeText: typeof savedResumeText === 'string' ? savedResumeText : '' }).replace(/</g, '\\u003c') %>;
+</script>
+<script src="/js/resume-workspace.js?v=22"></script>

@@ -1,0 +1,47 @@
+<div class="auth-card-header">
+  <h1 class="auth-title">Create your account</h1>
+  <p class="text-muted">Join <%= appName %>.</p>
+</div>
+<form id="signup-form" class="stack-form" novalidate>
+  <label class="field">
+    <span class="field-label">Email</span>
+    <input class="input" type="email" name="email" id="signup-email" required autocomplete="email">
+  </label>
+  <label class="field">
+    <span class="field-label">Username</span>
+    <input class="input" type="text" name="username" id="signup-username" required minlength="3" maxlength="32" autocomplete="nickname" pattern="[A-Za-z0-9_]{3,32}" title="Letters, numbers, underscores; 3–32 characters">
+    <span class="text-muted text-small">Used to sign in (lowercased when saved). Letters, numbers, underscores only.</span>
+  </label>
+  <label class="field">
+    <span class="field-label">Password</span>
+    <input class="input" type="password" name="password" id="signup-password" required minlength="6" autocomplete="new-password">
+  </label>
+  <p class="form-error" id="signup-msg" hidden></p>
+  <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+</form>
+<p class="text-muted auth-switch">Already registered? <a href="/login">Login</a></p>
+<script>
+  document.getElementById('signup-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('signup-msg');
+    msg.hidden = true;
+    var email = document.getElementById('signup-email').value.trim();
+    var username = document.getElementById('signup-username').value.trim();
+    var password = document.getElementById('signup-password').value;
+    var r = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ email: email, username: username, password: password })
+    });
+    var data = {};
+    try { data = await r.json(); } catch (_) {}
+    if (r.ok) {
+      window.location.href = '/login';
+      return;
+    }
+    msg.textContent =
+      (data.details ? data.error + ' — ' + data.details : data.error) || 'Could not sign up.';
+    msg.hidden = false;
+  });
+</script>

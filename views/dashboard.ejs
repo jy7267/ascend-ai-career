@@ -1,0 +1,168 @@
+<div class="page-header dashboard-page-header">
+  <div class="dashboard-page-header-main">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle mb-0">Overview of your search and next moves.</p>
+  </div>
+  <div class="dashboard-page-header-actions">
+    <button type="button" class="btn btn-secondary btn-sm" id="dashboard-refresh-btn" aria-label="Refresh dashboard data">
+      Refresh dashboard
+    </button>
+    <span class="text-small text-muted dashboard-refresh-status" id="dashboard-refresh-status" hidden></span>
+  </div>
+</div>
+
+<div class="grid-dashboard">
+  <section class="card card-elevated card-span-2">
+    <div class="card-header">
+      <h2 class="card-title">Profile & search focus</h2>
+      <p class="card-subtitle">Update what you are targeting — saved to your account.</p>
+    </div>
+    <div class="card-body">
+      <form id="profile-form" class="profile-form">
+        <% if (user.username) { %>
+        <div class="kv mb-2">
+          <span class="kv-label">Username</span>
+          <span class="kv-value"><%= user.username %></span>
+        </div>
+        <% } else { %>
+        <div class="mb-3">
+          <p class="text-small mb-2"><strong>Set a username</strong> — you can use it to log in (in addition to email). You can only choose once.</p>
+          <label class="field mb-0">
+            <span class="field-label">Username</span>
+            <input class="input" type="text" id="profile-username-claim" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="nickname" placeholder="e.g. jordan_k">
+            <span class="text-muted text-small">3–32 characters: letters, numbers, underscores.</span>
+          </label>
+        </div>
+        <% } %>
+        <div class="kv mb-2">
+          <span class="kv-label">Email</span>
+          <span class="kv-value"><%= user.email %></span>
+        </div>
+        <label class="field">
+          <span class="field-label">Target roles, level & companies</span>
+          <textarea class="input textarea" name="targetRoles" id="profile-targetRoles" rows="4" placeholder="e.g. Senior PM — B2B SaaS, remote US; Staff engineer — infra/platform; …"><%= profile.targetRoles %></textarea>
+        </label>
+        <div class="kv mb-2">
+          <span class="kv-label">Saved resume draft</span>
+          <span class="kv-value" id="dashboard-resume-status">
+            <% if (profile.hasResume) { %>
+              Yes — <a href="/resume">Edit on Resume</a>
+            <% } else { %>
+              None yet — <a href="/resume">Add your resume</a>
+            <% } %>
+          </span>
+        </div>
+        <p class="text-muted text-small mb-0">Shown from your latest saved draft (same source as the Resume page). Use <strong>Refresh dashboard</strong> above after saving your resume elsewhere in the app.</p>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary">Save profile</button>
+          <p class="form-success" id="profile-success" hidden>Saved.</p>
+          <p class="form-error" id="profile-error" hidden></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card card-elevated">
+    <div class="card-header">
+      <h2 class="card-title">Job search summary</h2>
+    </div>
+    <div class="card-body">
+      <div class="stat-grid">
+        <div class="stat-cell"><span class="stat-num" data-dashboard-stat="total"><%= jobStats.total %></span><span class="stat-label">Total jobs</span></div>
+        <div class="stat-cell"><span class="stat-num" data-dashboard-stat="applied"><%= jobStats.applied %></span><span class="stat-label">Applied</span></div>
+        <div class="stat-cell"><span class="stat-num" data-dashboard-stat="interview"><%= jobStats.interview %></span><span class="stat-label">Interview</span></div>
+        <div class="stat-cell"><span class="stat-num" data-dashboard-stat="rejected"><%= jobStats.rejected %></span><span class="stat-label">Rejected</span></div>
+        <div class="stat-cell"><span class="stat-num" data-dashboard-stat="offer"><%= jobStats.offer %></span><span class="stat-label">Offer</span></div>
+      </div>
+      <p class="text-muted text-small mt-2">Saved: <span data-dashboard-stat="saved"><%= jobStats.saved %></span> · OA: <span data-dashboard-stat="oa"><%= jobStats.oa %></span></p>
+    </div>
+  </section>
+
+  <section class="card card-elevated">
+    <div class="card-header">
+      <h2 class="card-title">Ideas for your next practice</h2>
+      <p class="card-subtitle" id="dashboard-ideas-subtitle">
+        <% if (coaching.stats) { %>
+        From your tracker (<%= coaching.stats.trackedJobs %> job<%= coaching.stats.trackedJobs === 1 ? "" : "s" %>) and <%= coaching.stats.attempts %> scored interview <%= coaching.stats.attempts === 1 ? "attempt" : "attempts" %>.
+        <% } else { %>
+        Add jobs and run scored interview practice to see prompts based on your weakest dimensions and pipeline stage.
+        <% } %>
+      </p>
+    </div>
+    <div class="card-body" id="dashboard-ideas-body">
+      <% if (coaching.practiceIdeas && coaching.practiceIdeas.length) { %>
+      <div class="tag-row">
+        <% coaching.practiceIdeas.forEach(function (idea) { %>
+        <span class="tag tag-soft"><%= idea.text %></span>
+        <% }); %>
+      </div>
+      <% } else { %>
+      <p class="text-muted text-small mb-0"><%= coaching.practiceIdeasEmpty || "—" %></p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="card card-elevated card-span-2">
+    <div class="card-header">
+      <h2 class="card-title">Recommended next step</h2>
+    </div>
+    <div class="card-body" id="dashboard-next-body">
+      <% if (coaching.nextStep) { %>
+      <p class="card-subtitle mb-2"><%= coaching.nextStep.title %></p>
+      <p class="rec-text"><%= coaching.nextStep.body %></p>
+      <div class="row-actions">
+        <a class="btn btn-primary" href="<%= coaching.nextStep.primaryHref %>"><%= coaching.nextStep.primaryLabel %></a>
+        <% if (coaching.nextStep.secondaryHref && coaching.nextStep.secondaryLabel) { %>
+        <a class="btn btn-secondary" href="<%= coaching.nextStep.secondaryHref %>"><%= coaching.nextStep.secondaryLabel %></a>
+        <% } %>
+      </div>
+      <% } else { %>
+      <p class="text-muted text-small mb-0"><%= coaching.nextStepEmpty || "—" %></p>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<script src="/js/dashboard-page.js" defer></script>
+<script>
+  (function () {
+    var form = document.getElementById("profile-form");
+    if (!form) return;
+    var ok = document.getElementById("profile-success");
+    var err = document.getElementById("profile-error");
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      ok.hidden = true;
+      err.hidden = true;
+      var body = {
+        targetRoles: document.getElementById("profile-targetRoles").value,
+      };
+      var uEl = document.getElementById("profile-username-claim");
+      if (uEl && uEl.value.trim()) {
+        body.username = uEl.value.trim();
+      }
+      var r = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(body),
+      });
+      var data = {};
+      try { data = await r.json(); } catch (_) {}
+      if (!r.ok) {
+        err.textContent = (data && data.details) ? (data.error + " " + data.details) : (data.error || "Could not save.");
+        err.hidden = false;
+        return;
+      }
+      if (uEl && uEl.value.trim() && data.profile && data.profile.username) {
+        window.location.reload();
+        return;
+      }
+      ok.hidden = false;
+      if (typeof window.refreshDashboard === "function") {
+        window.refreshDashboard({ silent: true });
+      }
+      setTimeout(function () { ok.hidden = true; }, 2500);
+    });
+  })();
+</script>

@@ -1,0 +1,1006 @@
+<div class="page-header interview-page-header">
+  <h1 class="page-title">Interview practice</h1>
+  <p class="page-subtitle">
+    Pick a saved job, generate a tailored question, then submit your answer for structured feedback. Past attempts appear in <strong>Practice History</strong> below.
+  </p>
+</div>
+
+<section class="card card-elevated interview-current-job-banner mb-3" id="interview-current-job-banner" aria-labelledby="interview-current-job-label">
+  <div class="card-body interview-current-job-body">
+    <p class="interview-current-job-label text-muted text-small mb-1" id="interview-current-job-label">Current practice job</p>
+    <div id="interview-current-job-main">
+      <p class="text-muted text-small mb-0" id="interview-current-job-empty">
+        Select a job in the setup row below—questions and practice history follow your choice.
+      </p>
+      <div class="interview-current-job-filled" id="interview-current-job-filled" hidden>
+        <p class="interview-current-job-role mb-0" id="interview-current-job-role"></p>
+        <p class="interview-current-job-company text-muted text-small mb-0" id="interview-current-job-company"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card card-elevated interview-story-context mb-3" id="interview-story-context" hidden>
+  <div class="card-body interview-story-context-body">
+    <p class="text-muted text-small mb-1">Practicing a saved story</p>
+    <h3 class="interview-story-ctx-title mb-1" id="interview-story-ctx-title"></h3>
+    <p class="text-muted text-small mb-2" id="interview-story-ctx-meta"></p>
+    <div class="row-actions">
+      <a class="btn btn-ghost btn-sm" href="/preparation">Open Story Library</a>
+    </div>
+  </div>
+</section>
+
+<div class="card card-elevated interview-setup-card mb-3">
+  <div class="card-body">
+    <div class="interview-setup-row">
+      <label class="field mb-0 interview-setup-field">
+        <span class="field-label">Job</span>
+        <select class="input" id="interview-job-select" aria-label="Job for interview question">
+          <option value="">Select a job…</option>
+          <% jobOptions.forEach(function (o) { %>
+            <option value="<%= o.id %>" data-company="<%= o.company %>" data-role="<%= o.role %>"><%= o.label %></option>
+          <% }); %>
+        </select>
+      </label>
+      <div class="field mb-0 interview-category-field" role="group" aria-labelledby="interview-category-label">
+        <span class="field-label" id="interview-category-label">Question type</span>
+        <div class="interview-category-toggle" role="radiogroup" aria-label="Behavioral or technical question">
+          <label class="interview-category-option">
+            <input type="radio" name="interview-q-category" value="behavioral" checked />
+            <span>Behavioral</span>
+          </label>
+          <label class="interview-category-option">
+            <input type="radio" name="interview-q-category" value="technical" />
+            <span>Technical</span>
+          </label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary interview-generate-btn" id="interview-generate-question">
+        Generate Question
+      </button>
+    </div>
+    <p class="form-error mb-0 interview-question-error" id="interview-question-error" hidden></p>
+    <p class="text-small text-muted mb-0 interview-job-prefill-hint" id="interview-job-prefill-hint" hidden></p>
+  </div>
+</div>
+
+<div class="card card-elevated interview-question-card mb-3">
+  <div class="card-header interview-question-card-head">
+    <h2 class="card-title">Question</h2>
+    <div class="interview-question-header-badges" id="interview-question-header-badges" hidden>
+      <span class="badge interview-badge-behavioral" id="interview-badge-behavioral" hidden>Behavioral</span>
+      <span class="badge interview-badge-technical" id="interview-badge-technical" hidden>Technical</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p class="interview-question-placeholder text-muted text-small mb-0" id="interview-question-placeholder">
+      Choose <strong>Behavioral</strong> or <strong>Technical</strong>, select a job, then click <strong>Generate Question</strong>. We skip prompts too close to your recent ones for this job. Picking a job also loads the last saved question if any.
+    </p>
+    <p class="text-muted text-small interview-saved-hint mb-2" id="interview-saved-hint" hidden>
+      Last saved question for this job—click <strong>Generate Question</strong> for a fresh one.
+    </p>
+    <p class="interview-question-text mb-0" id="interview-question-text" hidden></p>
+
+    <div class="interview-answer-block" id="interview-answer-block">
+      <label class="field mb-0">
+        <span class="field-label">Your answer</span>
+        <textarea class="input textarea" id="interview-answer" rows="8" placeholder="Draft your response to the question above."></textarea>
+      </label>
+      <div class="interview-answer-actions">
+        <button type="button" class="btn btn-primary" id="interview-submit">Submit Answer</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="interview-save-draft-story">
+          Save draft answer as story
+        </button>
+      </div>
+      <p class="text-muted text-small mb-0 interview-eval-status" id="interview-eval-status" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="interview-results-stack">
+  <section class="card card-elevated interview-scores-card mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Scores</h2>
+      <p class="card-subtitle text-small text-muted mb-0">1 (needs work) to 7 (strong)—for interview practice only.</p>
+    </div>
+    <div class="card-body">
+      <div class="interview-eval-scores">
+        <div class="interview-eval-score-tile">
+          <span class="interview-eval-score-label">Clarity</span>
+          <span class="interview-eval-score-val" id="ie-score-clarity">— / 7</span>
+        </div>
+        <div class="interview-eval-score-tile">
+          <span class="interview-eval-score-label">Structure</span>
+          <span class="interview-eval-score-val" id="ie-score-structure">— / 7</span>
+        </div>
+        <div class="interview-eval-score-tile">
+          <span class="interview-eval-score-label">Impact</span>
+          <span class="interview-eval-score-val" id="ie-score-impact">— / 7</span>
+        </div>
+        <div class="interview-eval-score-tile">
+          <span class="interview-eval-score-label">Role alignment</span>
+          <span class="interview-eval-score-val" id="ie-score-role">— / 7</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-elevated interview-feedback-card mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Coach feedback</h2>
+    </div>
+    <div class="card-body">
+      <p class="interview-feedback-body text-muted text-small mb-0" id="ie-feedback">
+        Submit your answer to see tailored feedback for this role.
+      </p>
+    </div>
+  </section>
+
+  <section class="card card-elevated interview-refined-card mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Refined answer</h2>
+      <p class="card-subtitle text-small text-muted mb-0">Same facts, clearer delivery—review before using in a real interview.</p>
+    </div>
+    <div class="card-body">
+      <div class="interview-refined-body prose prose-panel text-muted" id="ie-refined">
+        Your refined response will appear here.
+      </div>
+      <p class="text-muted text-small mb-2" id="interview-story-save-status" hidden></p>
+      <div class="row-actions mt-2">
+        <button type="button" class="btn btn-secondary btn-sm" id="interview-save-refined-story">Save refined answer as story</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="interview-add-flashcards">Add flashcard from session</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="interview-clear-practice">Clear answer &amp; results</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="card card-elevated interview-analytics-card mb-3" id="interview-analytics-summary" aria-labelledby="interview-analytics-title">
+  <div class="card-header">
+    <h2 class="card-title" id="interview-analytics-title">Practice insights</h2>
+    <p class="card-subtitle text-small text-muted mb-0">Simple averages across all your saved attempts (any job).</p>
+  </div>
+  <div class="card-body">
+    <p class="form-error mb-2" id="interview-summary-error" hidden></p>
+    <div id="interview-summary-body">
+      <p class="text-muted text-small mb-0">Loading…</p>
+    </div>
+  </div>
+</section>
+
+<section class="interview-page-history-wrap" id="interview-practice-history" aria-labelledby="interview-practice-history-title">
+  <h2 class="interview-page-history-heading" id="interview-practice-history-title">Practice History</h2>
+  <p class="text-muted text-small interview-page-history-intro mb-3" id="interview-history-embed-hint">
+    Your saved sessions after you submit an answer. Choose a job above to filter this list to that role.
+  </p>
+  <p class="form-error mb-2" id="interview-history-embed-error" hidden></p>
+  <div class="interview-page-history-list" id="interview-history-embed-list" aria-live="polite">
+    <p class="text-muted text-small mb-0" id="interview-history-embed-loading">Loading…</p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var currentQuestionCategory = "behavioral";
+    var lastEvalHistoryId = null;
+
+    function getSelectedQuestionCategory() {
+      var el = document.querySelector('input[name="interview-q-category"]:checked');
+      return el && el.value === "technical" ? "technical" : "behavioral";
+    }
+
+    var INTERVIEW_JOB_STORAGE_KEY = "ascend:interviewTargetJobId";
+
+    function normalizeMongoIdString(raw) {
+      var s = String(raw || "").trim();
+      if (!/^[a-f0-9]{24}$/i.test(s)) return "";
+      return s.toLowerCase();
+    }
+
+    /** Match option value case-insensitively (ObjectId strings in the DOM are usually lowercase). */
+    function applyJobIdToSelect(sel, rawId) {
+      if (!sel || !rawId) return false;
+      var want = normalizeMongoIdString(rawId);
+      if (!want) return false;
+      var opts = sel.querySelectorAll("option[value]");
+      for (var i = 0; i < opts.length; i++) {
+        var v = String(opts[i].value || "").trim();
+        if (!v) continue;
+        if (normalizeMongoIdString(v) === want) {
+          sel.value = v;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function readStoredInterviewJobId() {
+      try {
+        return sessionStorage.getItem(INTERVIEW_JOB_STORAGE_KEY) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function persistInterviewPageJobId(jobId) {
+      try {
+        var j = String(jobId || "").trim();
+        if (j) sessionStorage.setItem(INTERVIEW_JOB_STORAGE_KEY, j);
+        else sessionStorage.removeItem(INTERVIEW_JOB_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function showInterviewPrefillHint(message) {
+      var el = document.getElementById("interview-job-prefill-hint");
+      if (!el || !message) return;
+      el.textContent = message;
+      el.hidden = false;
+      setTimeout(function () {
+        el.hidden = true;
+        el.textContent = "";
+      }, 10000);
+    }
+
+    function syncCurrentJobBanner() {
+      var sel = document.getElementById("interview-job-select");
+      var empty = document.getElementById("interview-current-job-empty");
+      var filled = document.getElementById("interview-current-job-filled");
+      var roleEl = document.getElementById("interview-current-job-role");
+      var compEl = document.getElementById("interview-current-job-company");
+      if (!sel || !empty || !filled) return;
+      var id = (sel.value || "").trim();
+      if (!id) {
+        empty.hidden = false;
+        filled.hidden = true;
+        return;
+      }
+      var opt = sel.selectedOptions && sel.selectedOptions[0];
+      var role = (opt && opt.getAttribute("data-role")) || "";
+      var company = (opt && opt.getAttribute("data-company")) || "";
+      if (!role && !company && opt) {
+        var lab = (opt.textContent || "").trim();
+        var sep = " — ";
+        var ix = lab.indexOf(sep);
+        if (ix !== -1) {
+          company = lab.slice(0, ix).trim();
+          role = lab.slice(ix + sep.length).trim();
+        } else {
+          role = lab;
+        }
+      }
+      empty.hidden = true;
+      filled.hidden = false;
+      if (roleEl) roleEl.textContent = role || "Selected job";
+      if (compEl) compEl.textContent = company || "";
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var jobFromUrl = params.get("job");
+    var jobSel0 = document.getElementById("interview-job-select");
+    if (jobSel0) {
+      var appliedJob = false;
+      if (jobFromUrl && applyJobIdToSelect(jobSel0, jobFromUrl)) {
+        appliedJob = true;
+        persistInterviewPageJobId(jobSel0.value);
+      }
+      if (!appliedJob) {
+        var stored = readStoredInterviewJobId();
+        if (stored && applyJobIdToSelect(jobSel0, stored)) {
+          persistInterviewPageJobId(jobSel0.value);
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set("job", jobSel0.value);
+            window.history.replaceState({}, "", u.pathname + u.search + u.hash);
+          } catch (_) {}
+          showInterviewPrefillHint(
+            "Pre-selected the job from your Resume workspace so you don’t have to pick it again. The address bar was updated to match."
+          );
+        }
+      }
+    }
+
+    var storyParam = (params.get("story") || "").trim();
+    var practiceStoryId = /^[a-f0-9]{24}$/i.test(storyParam) ? storyParam : null;
+
+    function fmtHistoryDate(iso) {
+      if (!iso) return "—";
+      try {
+        var d = new Date(iso);
+        return d.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      } catch (e) {
+        return "—";
+      }
+    }
+
+    function renderEmbeddedHistory(records) {
+      var host = document.getElementById("interview-history-embed-list");
+      var err = document.getElementById("interview-history-embed-error");
+      var loading = document.getElementById("interview-history-embed-loading");
+      var hint = document.getElementById("interview-history-embed-hint");
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      if (err) err.hidden = true;
+      if (!host) return;
+      host.innerHTML = "";
+
+      var jobSel = document.getElementById("interview-job-select");
+      var jid = (jobSel && jobSel.value) || "";
+      if (hint) {
+        hint.textContent = jid
+          ? "Showing practice sessions for the selected job."
+          : "Showing your most recent sessions across all jobs. Select a job above to filter.";
+      }
+
+      if (!records || !records.length) {
+        var empty = document.createElement("p");
+        empty.className = "text-muted text-small mb-0";
+        empty.textContent = jid
+          ? "No saved sessions for this job yet. Submit an answer above to add one."
+          : "No saved sessions yet. Submit an answer above to add one.";
+        host.appendChild(empty);
+        return;
+      }
+
+      records.forEach(function (r) {
+        var card = document.createElement("article");
+        card.className = "card card-elevated interview-page-history-item mb-3";
+
+        var body = document.createElement("div");
+        body.className = "card-body";
+
+        var top = document.createElement("div");
+        top.className = "interview-page-history-item-top";
+
+        var jobLine = document.createElement("div");
+        jobLine.className = "interview-page-history-item-meta";
+        var jl = document.createElement("span");
+        jl.className = "interview-page-history-job";
+        jl.textContent = r.jobLabel || "Job";
+        var tm = document.createElement("time");
+        tm.className = "text-muted text-small";
+        tm.dateTime = r.createdAt || "";
+        tm.textContent = fmtHistoryDate(r.createdAt);
+        jobLine.appendChild(jl);
+        jobLine.appendChild(tm);
+
+        var actions = document.createElement("div");
+        actions.className = "interview-page-history-actions";
+
+        var viewL = document.createElement("a");
+        viewL.className = "btn btn-ghost btn-sm interview-page-history-view";
+        viewL.href = "/interview/history/" + encodeURIComponent(r.id);
+        viewL.textContent = "View details";
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm interview-page-history-delete";
+        delBtn.textContent = "Delete";
+        delBtn.setAttribute("aria-label", "Delete this practice session");
+        (function (sessionId) {
+          delBtn.addEventListener("click", async function (ev) {
+            ev.preventDefault();
+            if (!window.confirm("Delete this practice session? This cannot be undone.")) return;
+            delBtn.disabled = true;
+            try {
+              var dr = await fetch("/api/interview/history/" + encodeURIComponent(sessionId), {
+                method: "DELETE",
+                credentials: "same-origin",
+              });
+              var ddata = {};
+              try {
+                ddata = await dr.json();
+              } catch (_) {}
+              if (!dr.ok) {
+                window.alert(
+                  (ddata && ddata.details) ? ddata.error + " — " + ddata.details : ddata.error || "Could not delete."
+                );
+                delBtn.disabled = false;
+                return;
+              }
+              await loadEmbeddedHistory();
+              loadInterviewSummary();
+            } catch (e) {
+              window.alert("Network error.");
+              delBtn.disabled = false;
+            }
+          });
+        })(r.id);
+
+        actions.appendChild(viewL);
+        actions.appendChild(delBtn);
+
+        top.appendChild(jobLine);
+        top.appendChild(actions);
+
+        var cat = r.category === "technical" ? "technical" : "behavioral";
+        var badge = document.createElement("span");
+        badge.className =
+          "badge interview-page-history-cat " +
+          (cat === "technical" ? "interview-badge-technical" : "interview-badge-behavioral");
+        badge.textContent = cat === "technical" ? "Technical" : "Behavioral";
+
+        var q = document.createElement("p");
+        q.className = "interview-page-history-question mb-2";
+        q.textContent = r.question || "";
+
+        var prev = document.createElement("p");
+        prev.className = "interview-page-history-preview text-muted text-small mb-2";
+        prev.textContent = r.answerPreview || "";
+
+        var scores = document.createElement("div");
+        scores.className = "interview-history-scores";
+        [
+          ["Clarity", r.clarity],
+          ["Structure", r.structure],
+          ["Impact", r.impact],
+          ["Role", r.roleAlignment],
+        ].forEach(function (pair) {
+          var s = document.createElement("span");
+          s.className = "interview-history-score-pill";
+          s.textContent = pair[0] + " " + pair[1] + "/7";
+          scores.appendChild(s);
+        });
+
+        body.appendChild(top);
+        body.appendChild(badge);
+        body.appendChild(q);
+        body.appendChild(prev);
+        body.appendChild(scores);
+        card.appendChild(body);
+        host.appendChild(card);
+      });
+    }
+
+    async function loadEmbeddedHistory() {
+      var host = document.getElementById("interview-history-embed-list");
+      var err = document.getElementById("interview-history-embed-error");
+      var jobSel = document.getElementById("interview-job-select");
+      var jid = (jobSel && jobSel.value) || "";
+      var url = "/api/interview/history" + (jid ? "?jobId=" + encodeURIComponent(jid) : "");
+      if (host) {
+        host.innerHTML = '<p class="text-muted text-small mb-0" id="interview-history-embed-loading">Loading…</p>';
+      }
+      try {
+        var r = await fetch(url, { credentials: "same-origin" });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          if (err) {
+            err.textContent =
+              (data && data.details) ? data.error + " — " + data.details : data.error || "Could not load history.";
+            err.hidden = false;
+          }
+          renderEmbeddedHistory([]);
+          return;
+        }
+        if (err) err.hidden = true;
+        renderEmbeddedHistory(data.records || []);
+      } catch (e) {
+        if (err) {
+          err.textContent = "Could not load practice history.";
+          err.hidden = false;
+        }
+        renderEmbeddedHistory([]);
+      }
+    }
+
+    async function loadInterviewSummary() {
+      var body = document.getElementById("interview-summary-body");
+      var errEl = document.getElementById("interview-summary-error");
+      if (errEl) errEl.hidden = true;
+      if (!body) return;
+      try {
+        var r = await fetch("/api/interview/summary", { credentials: "same-origin" });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          if (errEl) {
+            errEl.textContent =
+              (data && data.details) ? data.error + " — " + data.details : data.error || "Could not load insights.";
+            errEl.hidden = false;
+          }
+          body.innerHTML =
+            '<p class="text-muted text-small mb-0">Insights could not be loaded. Try refreshing the page.</p>';
+          return;
+        }
+
+        if (!data.totalAttempts) {
+          body.innerHTML =
+            '<p class="text-muted text-small mb-0">No scored practice runs yet. After you submit answers above, your attempt count and score averages will show here.</p>';
+          return;
+        }
+
+        var wk = data.weakestDimensionLabel || "—";
+        body.innerHTML =
+          '<div class="stat-grid interview-summary-stat-grid">' +
+          '<div class="stat-cell"><span class="stat-num">' +
+          String(data.totalAttempts) +
+          '</span><span class="stat-label">Attempts</span></div>' +
+          '<div class="stat-cell"><span class="stat-num">' +
+          String(data.averageClarity) +
+          '</span><span class="stat-label">Avg clarity</span></div>' +
+          '<div class="stat-cell"><span class="stat-num">' +
+          String(data.averageStructure) +
+          '</span><span class="stat-label">Avg structure</span></div>' +
+          '<div class="stat-cell"><span class="stat-num">' +
+          String(data.averageImpact) +
+          '</span><span class="stat-label">Avg impact</span></div>' +
+          '<div class="stat-cell"><span class="stat-num">' +
+          String(data.averageRoleAlignment) +
+          '</span><span class="stat-label">Avg role align</span></div>' +
+          "</div>" +
+          '<div class="tag-row interview-summary-weakest mt-3 mb-0">' +
+          '<span class="text-muted text-small">Weakest area (by average):</span>' +
+          '<span class="tag tag-soft">' +
+          String(wk).replace(/</g, "&lt;").replace(/>/g, "&gt;") +
+          "</span>" +
+          "</div>";
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = "Could not load insights.";
+          errEl.hidden = false;
+        }
+        body.innerHTML =
+          '<p class="text-muted text-small mb-0">Insights could not be loaded. Check your connection and try again.</p>';
+      }
+    }
+
+    function setScore7(id, n) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (typeof n === "number" && !isNaN(n)) el.textContent = String(n) + " / 7";
+      else el.textContent = "— / 7";
+    }
+
+    function showQuestionError(msg) {
+      var err = document.getElementById("interview-question-error");
+      if (!err) return;
+      err.textContent = msg || "";
+      err.hidden = !msg;
+    }
+
+    function displayGeneratedQuestion(text, category) {
+      var ph = document.getElementById("interview-question-placeholder");
+      var qEl = document.getElementById("interview-question-text");
+      var wrap = document.getElementById("interview-question-header-badges");
+      var beh = document.getElementById("interview-badge-behavioral");
+      var tech = document.getElementById("interview-badge-technical");
+      var hint = document.getElementById("interview-saved-hint");
+      var hasQ = !!(text && String(text).trim());
+      var cat = category === "technical" ? "technical" : "behavioral";
+      currentQuestionCategory = cat;
+      if (ph) ph.hidden = hasQ;
+      if (hint) hint.hidden = !hasQ;
+      if (qEl) {
+        qEl.textContent = text || "";
+        qEl.hidden = !hasQ;
+      }
+      if (wrap) wrap.hidden = !hasQ;
+      if (beh) beh.hidden = !hasQ || cat !== "behavioral";
+      if (tech) tech.hidden = !hasQ || cat !== "technical";
+    }
+
+    async function loadLatestQuestionForJob(jobId) {
+      if (!jobId) {
+        displayGeneratedQuestion("", null);
+        resetEvalPanel();
+        return;
+      }
+      try {
+        var r = await fetch("/api/interview/question/latest?jobId=" + encodeURIComponent(jobId), {
+          credentials: "same-origin",
+        });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) return;
+        if (data.saved && data.saved.question) {
+          var sc = data.saved.category === "technical" ? "technical" : "behavioral";
+          var radBehavioral = document.querySelector('input[name="interview-q-category"][value="behavioral"]');
+          var radTechnical = document.querySelector('input[name="interview-q-category"][value="technical"]');
+          if (radBehavioral && radTechnical) {
+            if (sc === "technical") {
+              radTechnical.checked = true;
+            } else {
+              radBehavioral.checked = true;
+            }
+          }
+          displayGeneratedQuestion(data.saved.question, sc);
+        } else {
+          displayGeneratedQuestion("", null);
+        }
+        resetEvalPanel();
+      } catch (e) {
+        /* ignore */
+      }
+    }
+
+    async function loadPracticeStory(storyId) {
+      var ctx = document.getElementById("interview-story-context");
+      var titleEl = document.getElementById("interview-story-ctx-title");
+      var metaEl = document.getElementById("interview-story-ctx-meta");
+      if (!storyId) {
+        if (ctx) ctx.hidden = true;
+        return;
+      }
+      try {
+        var r = await fetch("/api/stories/" + encodeURIComponent(storyId), { credentials: "same-origin" });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok || !data.story) {
+          if (ctx) ctx.hidden = true;
+          return;
+        }
+        var s = data.story;
+        if (titleEl) titleEl.textContent = s.title || "Story";
+        if (metaEl) {
+          var bits = [];
+          if (s.summary) bits.push(s.summary.length > 220 ? s.summary.slice(0, 220) + "…" : s.summary);
+          if (s.relatedRole) bits.push(s.relatedRole);
+          metaEl.textContent = bits.join(" · ");
+        }
+        if (ctx) ctx.hidden = false;
+        if (jobSel0 && s.relatedJobId) {
+          jobSel0.value = s.relatedJobId;
+        }
+        syncCurrentJobBanner();
+        if (jobSel0 && jobSel0.value) {
+          await loadLatestQuestionForJob(jobSel0.value);
+        }
+        var ta = document.getElementById("interview-answer");
+        if (ta && s.content) ta.value = s.content;
+      } catch (e) {
+        if (ctx) ctx.hidden = true;
+      }
+    }
+
+    function setInterviewStorySaveStatus(msg, isErr) {
+      var el = document.getElementById("interview-story-save-status");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.hidden = !msg;
+      el.classList.toggle("text-danger", !!isErr);
+      if (msg && !isErr) {
+        setTimeout(function () {
+          el.hidden = true;
+          el.textContent = "";
+        }, 5000);
+      }
+    }
+
+    async function postInterviewStoryMaterial(text) {
+      var jobSel = document.getElementById("interview-job-select");
+      var jobId = (jobSel && jobSel.value) || "";
+      var qEl = document.getElementById("interview-question-text");
+      var q = qEl && !qEl.hidden && qEl.textContent ? qEl.textContent.trim() : "";
+      var bodyText = String(text || "").trim();
+      if (!bodyText) {
+        setInterviewStorySaveStatus("Nothing to save yet.", true);
+        return;
+      }
+      var raw =
+        "### Interview practice\nQuestion:\n" +
+        (q || "(no question loaded)") +
+        "\n\nAnswer / material:\n" +
+        bodyText;
+      var r = await fetch("/api/stories", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transformWithAi: true,
+          rawText: raw,
+          sourceType: "interview",
+          relatedJobId: jobId || undefined,
+        }),
+      });
+      var textBody = await r.text();
+      var data = {};
+      try {
+        data = textBody ? JSON.parse(textBody) : {};
+      } catch (_) {
+        var hint =
+          r.status === 413
+            ? "Request too large — try shortening the answer, or copy a shorter version into Preparation Hub."
+            : r.status === 401
+              ? "Session expired — sign in again, then save."
+              : "Server returned a non-JSON response. Check the terminal logs or try again.";
+        throw new Error(hint);
+      }
+      if (!r.ok) {
+        throw new Error((data && data.details) || data.error || "Save failed");
+      }
+      return data;
+    }
+
+    function resetEvalPanel() {
+      setScore7("ie-score-clarity", NaN);
+      setScore7("ie-score-structure", NaN);
+      setScore7("ie-score-impact", NaN);
+      setScore7("ie-score-role", NaN);
+      var fb = document.getElementById("ie-feedback");
+      if (fb) {
+        fb.textContent = "Submit your answer to see tailored feedback for this role.";
+        fb.classList.add("text-muted", "text-small");
+      }
+      var ref = document.getElementById("ie-refined");
+      if (ref) {
+        ref.textContent = "Your refined response will appear here.";
+        ref.classList.add("text-muted");
+      }
+      var st = document.getElementById("interview-eval-status");
+      if (st) {
+        st.textContent = "";
+        st.hidden = true;
+      }
+      lastEvalHistoryId = null;
+    }
+
+    document.getElementById("interview-generate-question").addEventListener("click", async function () {
+      var btn = document.getElementById("interview-generate-question");
+      var jobSel = document.getElementById("interview-job-select");
+      var jobId = (jobSel && jobSel.value) || "";
+      showQuestionError("");
+      if (!jobId) {
+        showQuestionError("Select a job first.");
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Generating…";
+      }
+      try {
+        var r = await fetch("/api/interview/question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ jobId: jobId, category: getSelectedQuestionCategory() }),
+        });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          showQuestionError(
+            (data && data.details) ? data.error + " — " + data.details : data.error || "Could not generate question."
+          );
+          return;
+        }
+        var q = (data && data.question) || "";
+        if (!q.trim()) {
+          showQuestionError("No question returned. Try again.");
+          return;
+        }
+        var cat = (data && data.category) === "technical" ? "technical" : "behavioral";
+        displayGeneratedQuestion(q.trim(), cat);
+        resetEvalPanel();
+      } catch (e) {
+        showQuestionError("Network error.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Generate Question";
+        }
+      }
+    });
+
+    document.getElementById("interview-submit").addEventListener("click", async function () {
+      var st = document.getElementById("interview-eval-status");
+      var qEl = document.getElementById("interview-question-text");
+      var answer = (document.getElementById("interview-answer") || {}).value || "";
+      var jobSel = document.getElementById("interview-job-select");
+      var jobId = (jobSel && jobSel.value) || "";
+      var question = (qEl && !qEl.hidden && qEl.textContent) ? qEl.textContent.trim() : "";
+
+      if (!jobId) {
+        if (st) {
+          st.textContent = "Select a job first.";
+          st.hidden = false;
+          st.classList.add("text-danger");
+        }
+        return;
+      }
+      if (!question) {
+        if (st) {
+          st.textContent = "Generate or load a question first.";
+          st.hidden = false;
+          st.classList.add("text-danger");
+        }
+        return;
+      }
+      if (!answer.trim()) {
+        if (st) {
+          st.textContent = "Write an answer first.";
+          st.hidden = false;
+          st.classList.add("text-danger");
+        }
+        return;
+      }
+
+      if (st) {
+        st.classList.remove("text-danger");
+        st.textContent = "Evaluating your answer…";
+        st.hidden = false;
+      }
+
+      var submitBtn = document.getElementById("interview-submit");
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        var r = await fetch("/api/interview/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            jobId: jobId,
+            question: question,
+            answer: answer.trim(),
+            questionCategory: currentQuestionCategory,
+          }),
+        });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          if (st) {
+            st.textContent = (data && data.details) ? data.error + " — " + data.details : data.error || "Request failed.";
+            st.classList.add("text-danger");
+          }
+          return;
+        }
+
+        setScore7("ie-score-clarity", data.clarity);
+        setScore7("ie-score-structure", data.structure);
+        setScore7("ie-score-impact", data.impact);
+        setScore7("ie-score-role", data.roleAlignment);
+
+        var fb = document.getElementById("ie-feedback");
+        if (fb) {
+          fb.textContent = data.feedback || "";
+          fb.classList.remove("text-muted", "text-small");
+        }
+
+        var ref = document.getElementById("ie-refined");
+        if (ref) {
+          ref.textContent = data.refinedAnswer || "";
+          ref.classList.remove("text-muted");
+        }
+
+        if (st) {
+          st.classList.remove("text-danger");
+          st.textContent = data.model ? "Done · " + data.model : "Done.";
+        }
+        if (data && data.historyId) {
+          lastEvalHistoryId = data.historyId;
+        }
+        loadEmbeddedHistory();
+        loadInterviewSummary();
+      } catch (e) {
+        if (st) {
+          st.textContent = "Network error.";
+          st.classList.add("text-danger");
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("interview-clear-practice").addEventListener("click", function () {
+      document.getElementById("interview-answer").value = "";
+      resetEvalPanel();
+    });
+
+    document.getElementById("interview-save-draft-story") &&
+      document.getElementById("interview-save-draft-story").addEventListener("click", async function () {
+        var btn = document.getElementById("interview-save-draft-story");
+        var ta = document.getElementById("interview-answer");
+        try {
+          if (btn) btn.disabled = true;
+          await postInterviewStoryMaterial((ta && ta.value) || "");
+          setInterviewStorySaveStatus("Saved to Story Library. Open Preparation Hub to edit.", false);
+        } catch (e) {
+          setInterviewStorySaveStatus(e.message || "Could not save story.", true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+    document.getElementById("interview-save-refined-story") &&
+      document.getElementById("interview-save-refined-story").addEventListener("click", async function () {
+        var btn = document.getElementById("interview-save-refined-story");
+        var ref = document.getElementById("ie-refined");
+        var text = ref ? ref.textContent.trim() : "";
+        try {
+          if (btn) btn.disabled = true;
+          await postInterviewStoryMaterial(text);
+          setInterviewStorySaveStatus("Refined answer saved to Story Library.", false);
+        } catch (e) {
+          setInterviewStorySaveStatus(e.message || "Could not save story.", true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+    document.getElementById("interview-add-flashcards") &&
+      document.getElementById("interview-add-flashcards").addEventListener("click", async function () {
+        var btn = document.getElementById("interview-add-flashcards");
+        if (!lastEvalHistoryId) {
+          setInterviewStorySaveStatus(
+            "Submit and evaluate your answer first so we can link a flashcard to this session.",
+            true
+          );
+          return;
+        }
+        try {
+          if (btn) btn.disabled = true;
+          setInterviewStorySaveStatus("Creating flashcard…", false);
+          var r = await fetch("/api/flashcards", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ generateFrom: "interview", historyId: lastEvalHistoryId }),
+          });
+          var data = {};
+          try {
+            data = await r.json();
+          } catch (_) {}
+          if (!r.ok) {
+            setInterviewStorySaveStatus(
+              (data && data.details) || data.error || "Could not create flashcard.",
+              true
+            );
+            return;
+          }
+          setInterviewStorySaveStatus("Flashcard added. Open Preparation Hub → Flashcards to review.", false);
+          document.dispatchEvent(new CustomEvent("flashcards:refresh"));
+        } catch (e) {
+          setInterviewStorySaveStatus("Network error.", true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+    async function bootInterviewPage() {
+      if (practiceStoryId) {
+        await loadPracticeStory(practiceStoryId);
+      } else {
+        syncCurrentJobBanner();
+        if (jobSel0 && jobSel0.value) await loadLatestQuestionForJob(jobSel0.value);
+      }
+      loadEmbeddedHistory();
+      loadInterviewSummary();
+    }
+
+    if (jobSel0) {
+      jobSel0.addEventListener("change", function () {
+        persistInterviewPageJobId((jobSel0 && jobSel0.value) || "");
+        syncCurrentJobBanner();
+        loadLatestQuestionForJob((jobSel0 && jobSel0.value) || "");
+        loadEmbeddedHistory();
+      });
+    }
+
+    bootInterviewPage();
+
+    if (window.location.hash === "#interview-practice-history") {
+      setTimeout(function () {
+        var el = document.getElementById("interview-practice-history");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  })();
+</script>

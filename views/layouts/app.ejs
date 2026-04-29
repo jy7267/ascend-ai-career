@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= appName %></title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-inner">
+        <div class="sidebar-brand">
+          <a href="/dashboard" class="sidebar-logo"><%= appName %></a>
+          <p class="sidebar-tagline">Career command center</p>
+        </div>
+        <nav class="sidebar-nav">
+          <% const items = [
+            { href: '/dashboard', label: 'Dashboard' },
+            { href: '/jobs', label: 'Jobs' },
+            { href: '/resume', label: 'Resume' },
+            { href: '/interview', label: 'Interview' },
+            { href: '/preparation', label: 'Preparation Hub' },
+            { href: '/replay', label: 'Replay & Insights' },
+          ]; %>
+          <% items.forEach(function (item) { %>
+            <a class="sidebar-link <%= currentPath === item.href ? 'is-active' : '' %>" href="<%= item.href %>"><%= item.label %></a>
+          <% }); %>
+        </nav>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-fill"></div>
+        <div class="topbar-user">
+          <span class="user-email" title="<%= user.email %>"><%= user.username ? user.username : user.email %></span>
+          <button type="button" class="btn btn-ghost" id="global-logout">Logout</button>
+        </div>
+      </header>
+      <div class="app-content">
+        <%- body %>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('global-logout').addEventListener('click', async function () {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      window.location.href = '/login';
+    });
+  </script>
+</body>
+</html>

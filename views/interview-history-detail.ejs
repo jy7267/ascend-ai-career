@@ -1,0 +1,222 @@
+<div class="page-header interview-history-detail-header">
+  <p class="text-muted text-small mb-1">
+    <a href="/interview#interview-practice-history">← Interview practice</a>
+    <span class="text-muted"> · </span>
+    <a href="/interview">Interview practice</a>
+  </p>
+  <h1 class="page-title" id="ihd-title">Practice session</h1>
+  <p class="interview-history-detail-badges mb-1" id="ihd-badges" hidden></p>
+  <p class="page-subtitle mb-0" id="ihd-meta" aria-live="polite">Loading…</p>
+</div>
+
+<p class="form-error mb-3" id="ihd-error" hidden></p>
+
+<div id="ihd-content" class="interview-history-detail-stack" hidden>
+  <section class="card card-elevated mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Scores</h2>
+      <p class="card-subtitle text-small text-muted mb-0">1–7 scale (practice only).</p>
+    </div>
+    <div class="card-body">
+      <div class="interview-eval-scores" id="ihd-scores"></div>
+    </div>
+  </section>
+
+  <section class="card card-elevated mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Question</h2>
+    </div>
+    <div class="card-body">
+      <p class="interview-history-detail-block mb-0" id="ihd-question"></p>
+    </div>
+  </section>
+
+  <section class="card card-elevated mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Your answer</h2>
+    </div>
+    <div class="card-body">
+      <div class="interview-history-detail-block interview-history-detail-pre mb-0" id="ihd-answer"></div>
+    </div>
+  </section>
+
+  <section class="card card-elevated mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Coach feedback</h2>
+    </div>
+    <div class="card-body">
+      <div class="interview-history-detail-block interview-history-detail-pre text-muted text-small mb-0" id="ihd-feedback"></div>
+    </div>
+  </section>
+
+  <section class="card card-elevated mb-3">
+    <div class="card-header">
+      <h2 class="card-title">Refined answer</h2>
+    </div>
+    <div class="card-body">
+      <div class="interview-history-detail-block interview-history-detail-pre text-muted mb-0" id="ihd-refined"></div>
+    </div>
+  </section>
+
+  <div class="interview-history-detail-actions">
+    <button type="button" class="btn btn-danger" id="ihd-delete">Delete this session</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var HISTORY_ID = <%- JSON.stringify(historyId || "") %>;
+
+    var errEl = document.getElementById("ihd-error");
+    var metaEl = document.getElementById("ihd-meta");
+    var titleEl = document.getElementById("ihd-title");
+    var badgesEl = document.getElementById("ihd-badges");
+    var contentEl = document.getElementById("ihd-content");
+
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      try {
+        var d = new Date(iso);
+        return d.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      } catch (e) {
+        return "—";
+      }
+    }
+
+    function setError(msg) {
+      if (errEl) {
+        errEl.textContent = msg || "";
+        errEl.hidden = !msg;
+      }
+      if (metaEl) metaEl.textContent = msg ? "" : metaEl.textContent;
+      if (contentEl) contentEl.hidden = true;
+      if (badgesEl) badgesEl.hidden = true;
+    }
+
+    function esc(s) {
+      var d = document.createElement("div");
+      d.textContent = s == null ? "" : String(s);
+      return d.innerHTML;
+    }
+
+    async function load() {
+      if (!HISTORY_ID) {
+        setError("Missing session id.");
+        if (metaEl) metaEl.textContent = "";
+        return;
+      }
+      try {
+        var r = await fetch("/api/interview/history/" + encodeURIComponent(HISTORY_ID), {
+          credentials: "same-origin",
+        });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (!r.ok) {
+          setError(
+            (data && data.details) ? data.error + " — " + data.details : data.error || "Could not load session."
+          );
+          if (metaEl) metaEl.textContent = "";
+          return;
+        }
+        var rec = data.record;
+        if (!rec) {
+          setError("Invalid response.");
+          return;
+        }
+        if (errEl) errEl.hidden = true;
+        if (titleEl) titleEl.textContent = rec.jobLabel || "Practice session";
+        if (badgesEl) {
+          var c = rec.category === "technical" ? "technical" : "behavioral";
+          badgesEl.innerHTML =
+            '<span class="badge ' +
+            (c === "technical" ? "interview-badge-technical" : "interview-badge-behavioral") +
+            '">' +
+            (c === "technical" ? "Technical" : "Behavioral") +
+            "</span>";
+          badgesEl.hidden = false;
+        }
+        if (metaEl) metaEl.textContent = fmtDate(rec.createdAt);
+
+        var scoresEl = document.getElementById("ihd-scores");
+        if (scoresEl) {
+          scoresEl.innerHTML = "";
+          [
+            ["Clarity", rec.clarity],
+            ["Structure", rec.structure],
+            ["Impact", rec.impact],
+            ["Role alignment", rec.roleAlignment],
+          ].forEach(function (pair) {
+            var tile = document.createElement("div");
+            tile.className = "interview-eval-score-tile";
+            tile.innerHTML =
+              '<span class="interview-eval-score-label">' +
+              esc(pair[0]) +
+              '</span><span class="interview-eval-score-val">' +
+              esc(pair[1]) +
+              " / 7</span>";
+            scoresEl.appendChild(tile);
+          });
+        }
+
+        var qEl = document.getElementById("ihd-question");
+        if (qEl) qEl.textContent = rec.question || "";
+
+        var aEl = document.getElementById("ihd-answer");
+        if (aEl) aEl.textContent = rec.answer || "";
+
+        var fEl = document.getElementById("ihd-feedback");
+        if (fEl) fEl.textContent = rec.feedback || "—";
+
+        var rEl = document.getElementById("ihd-refined");
+        if (rEl) rEl.textContent = rec.refinedAnswer || "—";
+
+        if (contentEl) contentEl.hidden = false;
+      } catch (e) {
+        setError("Network error.");
+        if (metaEl) metaEl.textContent = "";
+      }
+    }
+
+    document.getElementById("ihd-delete").addEventListener("click", async function () {
+      if (!HISTORY_ID) return;
+      if (!window.confirm("Delete this practice session? This cannot be undone.")) return;
+      var btn = document.getElementById("ihd-delete");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Deleting…";
+      }
+      try {
+        var r = await fetch("/api/interview/history/" + encodeURIComponent(HISTORY_ID), {
+          method: "DELETE",
+          credentials: "same-origin",
+        });
+        var data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+        if (r.ok) {
+          window.location.href = "/interview#interview-practice-history";
+          return;
+        }
+        alert((data && data.details) ? data.error + " — " + data.details : data.error || "Could not delete.");
+      } catch (e) {
+        alert("Network error.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Delete this session";
+        }
+      }
+    });
+
+    load();
+  })();
+</script>

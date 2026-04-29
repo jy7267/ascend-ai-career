@@ -1,0 +1,44 @@
+<div class="auth-card-header">
+  <h1 class="auth-title">Welcome back</h1>
+  <p class="text-muted">Login to <%= appName %>.</p>
+</div>
+<form id="login-form" class="stack-form" novalidate>
+  <label class="field">
+    <span class="field-label">Email or username</span>
+    <input class="input" type="text" name="login" id="login-identifier" required autocomplete="username" placeholder="you@email.com or your_handle">
+  </label>
+  <label class="field">
+    <span class="field-label">Password</span>
+    <input class="input" type="password" name="password" id="login-password" required autocomplete="current-password">
+  </label>
+  <p class="form-error" id="login-msg" hidden></p>
+  <button type="submit" class="btn btn-primary btn-block">Login</button>
+</form>
+<p class="text-muted auth-switch">No account? <a href="/signup">Sign up</a></p>
+<script>
+  (function () {
+    var nextUrl = <%- JSON.stringify(nextUrl || '/dashboard') %>;
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('login-msg');
+      msg.hidden = true;
+      var login = document.getElementById('login-identifier').value.trim();
+      var password = document.getElementById('login-password').value;
+      var r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ login: login, password: password })
+      });
+      var data = {};
+      try { data = await r.json(); } catch (_) {}
+      if (r.ok) {
+        window.location.href = nextUrl;
+        return;
+      }
+      msg.textContent =
+        (data.details ? data.error + ' — ' + data.details : data.error) || 'Login failed.';
+      msg.hidden = false;
+    });
+  })();
+</script>

@@ -1,0 +1,277 @@
+<div class="page-header prep-page-header">
+  <h1 class="page-title">Preparation hub</h1>
+  <p class="page-subtitle">Organize your story library and flashcards—built from resume, interview sessions, and job context.</p>
+</div>
+
+<div class="mini-tabs card card-elevated">
+  <div class="mini-tabs-bar" role="tablist">
+    <button type="button" class="mini-tab is-active" data-tab="story" role="tab" aria-selected="true">Story library</button>
+    <button type="button" class="mini-tab" data-tab="flash" role="tab" aria-selected="false">Flashcards</button>
+  </div>
+  <div class="mini-tabs-body">
+    <div class="tab-panel is-active" id="panel-story" role="tabpanel">
+      <div class="sl-toolbar row-actions mb-3">
+        <p class="text-muted text-small mb-0 sl-toolbar-lead">
+          Stories are grouped by theme. Save new ones from <a href="/resume">Resume</a> or <a href="/interview">Interview</a>.
+        </p>
+        <button type="button" class="btn btn-secondary btn-sm" id="story-library-refresh">Refresh</button>
+      </div>
+      <p class="mb-2 text-small" id="story-sl-banner" hidden></p>
+      <p class="form-error mb-2" id="story-library-error" hidden></p>
+      <section class="card card-elevated sl-empty-card mb-3" id="story-library-empty">
+        <div class="card-body sl-empty-inner">
+          <h2 class="sl-empty-title">No stories yet</h2>
+          <p class="text-muted sl-empty-copy mb-0">
+            Turn your resume and interview experience into reusable stories for future interviews. On <strong>Resume</strong>, use
+            <strong>Save to Story Library</strong> on a role. On <strong>Interview</strong>, save your refined or draft answer as a story.
+          </p>
+        </div>
+      </section>
+      <div id="story-library-root" class="story-library-root" aria-live="polite"></div>
+    </div>
+    <div class="tab-panel" id="panel-flash" role="tabpanel" hidden>
+      <div id="fc-deck-root">
+        <p class="text-muted text-small mb-3">
+          Flashcards are generated from your <strong>stories</strong>, <strong>interview practice</strong>, or <strong>replay-style job stats</strong>—then filtered and reviewed here.
+        </p>
+
+        <section class="card card-elevated fc-toolbar mb-3">
+          <div class="card-header">
+            <h2 class="card-title">Filters</h2>
+            <p class="card-subtitle text-small text-muted mb-0">Narrow the deck before you flip through cards.</p>
+          </div>
+          <div class="card-body fc-filter-row">
+            <label class="field mb-0 fc-filter-field">
+              <span class="field-label">Category</span>
+              <select class="input" id="fc-filter-category">
+                <option value="">All</option>
+                <option value="teamwork">Teamwork</option>
+                <option value="leadership">Leadership</option>
+                <option value="conflict">Conflict</option>
+                <option value="failure">Failure</option>
+                <option value="impact">Impact</option>
+              </select>
+            </label>
+            <label class="field mb-0 fc-filter-field">
+              <span class="field-label">Source</span>
+              <select class="input" id="fc-filter-source">
+                <option value="">All</option>
+                <option value="story">Story</option>
+                <option value="interview">Interview</option>
+                <option value="replay">Replay</option>
+              </select>
+            </label>
+            <label class="field mb-0 fc-filter-field fc-filter-field--grow">
+              <span class="field-label">Related job</span>
+              <select class="input" id="fc-filter-job">
+                <option value="">All jobs</option>
+              </select>
+            </label>
+            <div class="fc-filter-actions row-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="fc-apply-filters">Apply</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fc-refresh-deck">Refresh</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card-elevated fc-generate mb-3">
+          <div class="card-header">
+            <h2 class="card-title">Generate flashcards</h2>
+            <p class="card-subtitle text-small text-muted mb-0">Uses Gemini when your API key is set. No reasoning text is returned—only the saved card.</p>
+          </div>
+          <div class="card-body fc-gen-grid">
+            <div class="fc-gen-block">
+              <span class="field-label text-small text-muted mb-1">From Story Library</span>
+              <div class="row-actions fc-gen-line">
+                <select class="input fc-gen-select" id="fc-gen-story-select">
+                  <option value="">Select a story…</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="fc-gen-story-btn">Generate</button>
+              </div>
+            </div>
+            <div class="fc-gen-block">
+              <span class="field-label text-small text-muted mb-1">From interview practice</span>
+              <div class="row-actions fc-gen-line">
+                <select class="input fc-gen-select" id="fc-gen-interview-select">
+                  <option value="">Select a session…</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="fc-gen-interview-btn">Generate</button>
+              </div>
+            </div>
+            <div class="fc-gen-block">
+              <span class="field-label text-small text-muted mb-1">From replay context (job + practice stats)</span>
+              <div class="row-actions fc-gen-line">
+                <select class="input fc-gen-select" id="fc-gen-replay-job">
+                  <option value="">Select a job…</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="fc-gen-replay-btn">Generate</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="text-muted text-small mb-2" id="fc-loading" hidden>Loading…</p>
+        <p class="form-error mb-2" id="fc-status" hidden></p>
+
+        <section class="card card-elevated fc-empty-card mb-3" id="fc-empty-state">
+          <div class="card-body fc-empty-inner">
+            <h2 class="fc-empty-title">No flashcards yet</h2>
+            <p class="text-muted fc-empty-copy mb-0">
+              Turn your stories and interview practice into quick prompts you can flip through before interviews. Use <strong>Generate flashcards</strong> above, or add one from a story card in the Story library tab.
+            </p>
+          </div>
+        </section>
+
+        <section class="card card-elevated fc-deck-card" id="fc-deck-inner" hidden>
+          <div class="card-header fc-deck-head">
+            <div>
+              <p class="text-muted text-small mb-0" id="fc-counter">1 / 1</p>
+              <p class="fc-meta text-small text-muted mb-0" id="fc-meta"></p>
+            </div>
+          </div>
+          <div class="card-body fc-deck-body">
+            <div class="fc-face fc-face-front" id="fc-face-front">
+              <p class="fc-side-label text-muted text-small mb-1">Front</p>
+              <p class="fc-side-text" id="fc-front-text"></p>
+            </div>
+            <div class="fc-face fc-face-back" id="fc-face-back" hidden>
+              <p class="fc-side-label text-muted text-small mb-1">Back</p>
+              <div class="fc-side-text fc-back-prose text-muted" id="fc-back-text"></div>
+            </div>
+            <div class="fc-deck-actions row-actions">
+              <button type="button" class="btn btn-secondary" id="fc-flip-btn">Flip to back</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fc-prev">Previous</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="fc-next">Next</button>
+              <button type="button" class="btn btn-danger btn-sm" id="fc-delete">Delete</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rw-modal-backdrop" id="sl-modal-backdrop" hidden aria-hidden="true"></div>
+<div class="rw-modal card card-elevated sl-modal-wide" id="sl-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sl-modal-title">
+  <div class="rw-modal-head">
+    <h3 class="rw-modal-title" id="sl-modal-title">Edit story</h3>
+    <button type="button" class="btn btn-ghost rw-modal-close" id="sl-modal-close" aria-label="Close">×</button>
+  </div>
+  <p class="form-error rw-modal-context mb-2" id="sl-modal-error" hidden></p>
+
+  <div id="sl-modal-edit-fields">
+    <input type="hidden" id="sl-edit-id" value="" />
+    <div class="sl-edit-grid">
+      <label class="field mb-0">
+        <span class="field-label">Title</span>
+        <input type="text" class="input" id="sl-edit-title" maxlength="200" />
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Category</span>
+        <select class="input" id="sl-edit-category">
+          <option value="teamwork">Teamwork</option>
+          <option value="leadership">Leadership</option>
+          <option value="conflict">Conflict</option>
+          <option value="failure">Failure</option>
+          <option value="impact">Impact</option>
+        </select>
+      </label>
+      <label class="field mb-0 sl-edit-span-2">
+        <span class="field-label">Summary</span>
+        <textarea class="input textarea" id="sl-edit-summary" rows="2"></textarea>
+      </label>
+      <label class="field mb-0 sl-edit-span-2">
+        <span class="field-label">Full story</span>
+        <textarea class="input textarea" id="sl-edit-content" rows="5"></textarea>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Situation</span>
+        <textarea class="input textarea" id="sl-edit-situation" rows="2"></textarea>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Task</span>
+        <textarea class="input textarea" id="sl-edit-task" rows="2"></textarea>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Action</span>
+        <textarea class="input textarea" id="sl-edit-action" rows="2"></textarea>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Result</span>
+        <textarea class="input textarea" id="sl-edit-result" rows="2"></textarea>
+      </label>
+      <label class="field mb-0 sl-edit-span-2">
+        <span class="field-label">Takeaway</span>
+        <textarea class="input textarea" id="sl-edit-takeaway" rows="2"></textarea>
+      </label>
+      <label class="field mb-0 sl-edit-span-2">
+        <span class="field-label">Best used for (one prompt per line)</span>
+        <textarea class="input textarea" id="sl-edit-bestfor" rows="3" placeholder="Tell me about a time you…"></textarea>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Source type</span>
+        <select class="input" id="sl-edit-sourcetype">
+          <option value="resume">Resume</option>
+          <option value="interview">Interview</option>
+          <option value="replay">Replay</option>
+        </select>
+      </label>
+      <label class="field mb-0">
+        <span class="field-label">Related job id (optional)</span>
+        <input type="text" class="input" id="sl-edit-relatedjob" placeholder="Mongo job id" />
+      </label>
+      <label class="field mb-0 sl-edit-span-2">
+        <span class="field-label">Related role label</span>
+        <input type="text" class="input" id="sl-edit-relatedrole" placeholder="Company — Role" />
+      </label>
+    </div>
+    <div class="rw-modal-actions mt-2">
+      <button type="button" class="btn btn-secondary" id="sl-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="sl-modal-save">Save changes</button>
+    </div>
+  </div>
+
+  <div id="sl-modal-improve-fields" hidden>
+    <p class="text-muted text-small mb-2">Pick a preset or write your own. Uses Gemini when your API key is set.</p>
+    <div class="sl-preset-row row-actions mb-2">
+      <button type="button" class="btn btn-ghost btn-sm" data-sl-preset="Make this story more concise for a spoken answer under 90 seconds.">More concise</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-sl-preset="Rewrite with stronger product and customer framing; keep facts.">Product-focused</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-sl-preset="Highlight leadership, ownership, and stakeholder alignment more clearly.">Leadership</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-sl-preset="Strengthen measurable impact and outcomes; avoid inventing numbers.">Stronger impact</button>
+    </div>
+    <label class="field mb-0">
+      <span class="field-label">Instruction</span>
+      <textarea class="input textarea" id="sl-improve-instruction" rows="3" placeholder="How should this story change?"></textarea>
+    </label>
+    <div class="rw-modal-actions mt-2">
+      <button type="button" class="btn btn-secondary" id="sl-modal-cancel-2">Cancel</button>
+      <button type="button" class="btn btn-primary" id="sl-modal-improve-run">Apply improvement</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/story-library.js?v=2"></script>
+<script src="/js/flashcard-deck.js?v=2"></script>
+<script>
+  (function () {
+    document.querySelectorAll(".mini-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".mini-tab").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        ["story", "flash"].forEach(function (id) {
+          var panel = document.getElementById("panel-" + id);
+          if (!panel) return;
+          var on = id === tab;
+          panel.hidden = !on;
+          panel.classList.toggle("is-active", on);
+        });
+        if (tab === "flash") {
+          document.dispatchEvent(new CustomEvent("flashcards:refresh"));
+        }
+      });
+    });
+  })();
+</script>

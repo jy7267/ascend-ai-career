@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> — Career command center</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="landing-body">
+  <header class="landing-header">
+    <span class="landing-logo"><%= appName %></span>
+    <nav class="landing-nav">
+      <a class="btn btn-ghost" href="/login">Login</a>
+      <a class="btn btn-primary" href="/signup">Sign up</a>
+    </nav>
+  </header>
+
+  <main class="landing-hero">
+    <div class="landing-hero-content">
+      <h1 class="landing-title">Your job search, orchestrated.</h1>
+      <p class="landing-lead">Track roles, prep interviews, and improve with every cycle — in one calm workspace.</p>
+      <div class="landing-cta">
+        <a class="btn btn-primary btn-lg" href="/signup">Get started</a>
+        <a class="btn btn-secondary btn-lg" href="/login">Login</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="landing-footer">
+    <p>© <%= new Date().getFullYear() %> <%= appName %>. Built for focus, not noise.</p>
+  </footer>
+</body>
+</html>

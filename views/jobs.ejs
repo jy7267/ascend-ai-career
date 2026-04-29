@@ -1,0 +1,133 @@
+<div class="page-header">
+  <h1 class="page-title">Jobs</h1>
+  <p class="page-subtitle">Select a job to view and edit details, or add a new one below.</p>
+</div>
+
+<div class="jobs-layout">
+  <div class="jobs-col jobs-list-panel card card-elevated">
+    <div class="card-header card-header-tight">
+      <h2 class="card-title">Pipeline</h2>
+      <span class="text-muted text-small" id="jobs-count-label"><%= jobs.length %> total</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="jobs-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last updated</th>
+            <th class="th-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-tbody">
+          <% if (jobs.length === 0) { %>
+            <tr><td colspan="5" class="table-empty">No jobs yet — add one below.</td></tr>
+          <% } else { %>
+            <% jobs.forEach(function (j, idx) { %>
+              <tr class="job-row <%= idx === 0 ? 'is-selected' : '' %>" data-job-id="<%= j.id %>" tabindex="0">
+                <td><%= j.company %></td>
+                <td><%= j.role %></td>
+                <td><span class="badge badge-status"><%= j.status %></span></td>
+                <td class="text-muted text-small"><%= new Date(j.updatedAt).toLocaleString() %></td>
+                <td class="td-actions">
+                  <button type="button" class="btn btn-ghost btn-sm job-delete text-danger" data-job-id="<%= j.id %>">Delete</button>
+                </td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="jobs-col jobs-detail-panel card card-elevated" id="job-detail-panel">
+    <div class="card-header">
+      <h2 class="card-title">Job details</h2>
+      <p class="card-subtitle" id="detail-context">
+        <% if (jobs.length === 0) { %>No jobs yet — add one below, then you can edit it here.<% } else { %>Select a row to edit — changes save to your account.<% } %>
+      </p>
+    </div>
+    <div class="card-body stack" id="detail-body">
+      <p class="text-muted" id="detail-empty">Select a job from the list.</p>
+      <div id="detail-content" hidden>
+        <div class="detail-actions">
+          <a class="btn btn-secondary btn-sm" id="link-resume" href="/resume">Tailor Resume for This Job</a>
+          <a class="btn btn-secondary btn-sm" id="link-interview" href="/interview">Start Interview Prep</a>
+          <a class="btn btn-secondary btn-sm" id="link-replay" href="/replay">Open Replay</a>
+        </div>
+        <label class="field">
+          <span class="field-label">Company</span>
+          <input type="text" class="input" id="detail-company" autocomplete="organization">
+        </label>
+        <label class="field">
+          <span class="field-label">Role</span>
+          <input type="text" class="input" id="detail-role" autocomplete="organization-title">
+        </label>
+        <label class="field">
+          <span class="field-label">Status</span>
+          <select class="input" id="detail-status"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">Job description (JD)</span>
+          <textarea class="input textarea" id="detail-jd" rows="6"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Notes</span>
+          <textarea class="input textarea" id="detail-notes" rows="3" placeholder="Recruiter threads, links, next steps…"></textarea>
+        </label>
+        <div class="job-save-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-save-status">Save status only</button>
+          <button type="button" class="btn btn-primary" id="btn-save-job">Save all changes</button>
+        </div>
+        <div class="row-actions">
+          <p class="form-success" id="detail-success" hidden>Saved.</p>
+        </div>
+        <p class="form-error" id="detail-msg" hidden></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="card card-elevated mt-3">
+  <div class="card-header">
+    <h2 class="card-title">Add job</h2>
+    <p class="card-subtitle">Adds a new row to your pipeline (saved to MongoDB).</p>
+  </div>
+  <div class="card-body">
+    <form id="add-job-form" class="form-grid">
+      <label class="field">
+        <span class="field-label">Company</span>
+        <input class="input" name="company" id="add-company" required autocomplete="organization">
+      </label>
+      <label class="field">
+        <span class="field-label">Role</span>
+        <input class="input" name="role" id="add-role" required autocomplete="organization-title">
+      </label>
+      <label class="field field-span-2">
+        <span class="field-label">Job description (JD)</span>
+        <textarea class="input textarea" name="jd" id="add-jd" rows="5" required placeholder="Paste the posting or a summary."></textarea>
+      </label>
+      <label class="field">
+        <span class="field-label">Status</span>
+        <select class="input" name="status" id="add-status">
+          <% allowedStatuses.forEach(function (s) { %>
+            <option value="<%= s %>" <%= s === 'saved' ? 'selected' : '' %>><%= s %></option>
+          <% }); %>
+        </select>
+      </label>
+      <label class="field field-span-2">
+        <span class="field-label">Notes</span>
+        <textarea class="input textarea" name="notes" id="add-notes" rows="3" placeholder="Recruiter threads, links, next steps…"></textarea>
+      </label>
+      <div class="field-span-2">
+        <button type="submit" class="btn btn-primary">Save job</button>
+        <p class="form-error" id="add-job-msg" hidden></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script id="jobs-data" type="application/json"><%- jobsJson %></script>
+<script>window.__ALLOWED_STATUSES__ = <%- JSON.stringify(allowedStatuses) %>;</script>
+<script src="/js/jobs.js?v=3"></script>

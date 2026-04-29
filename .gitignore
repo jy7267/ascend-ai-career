@@ -1,0 +1,14 @@
+.env
+node_modules/
+*.log
+*.aux
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+.DS_Store
+latex_section_01/
+screenshot+sample/
+texput.log
